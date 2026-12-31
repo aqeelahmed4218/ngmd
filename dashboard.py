@@ -724,7 +724,11 @@ with tab_live:
                 else:
                     start_watcher(folder)
                     import time as _t
-                    _t.sleep(1.5)
+                    with st.spinner("Starting protection…"):
+                        for _ in range(80):       # the watcher writes its PID file once it is running
+                            if watcher_status()[0]:
+                                break
+                            _t.sleep(0.25)
                     st.rerun()
     with c2, st.container(border=True):
         st.markdown("### 🧪 Safe ransomware simulation")

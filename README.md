@@ -6,6 +6,8 @@ heuristics, archive inspection and a ransomware behaviour engine. It explains ev
 decision in plain language and responds automatically (quarantine, lockdown).
 **Files are only ever read, never executed.**
 
+**▶ Live demo: [idsips.streamlit.app](https://idsips.streamlit.app/)** (nothing to install; if the free host is asleep, click "wake up" and wait about a minute)
+
 **Computer Security semester project · MSIS 2k26 · NUST**
 Aqeel Ahmed (580898) · Muhammad Rohan Ahmed (580633) · Hanzala Jameel (581329) · Muhammad Usman (583023)
 
@@ -39,7 +41,7 @@ included; see *False positives* below.
 
 ## Online demo (Streamlit Community Cloud)
 
-To host the public demo: sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub,
+The public demo runs at **https://idsips.streamlit.app/**. To host it yourself: sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub,
 choose **Create app**, and use repository `aqeelahmed4218/ngmd`, branch `main`, main file
 `dashboard.py`, and Python **3.12** under *Advanced settings*.
 
