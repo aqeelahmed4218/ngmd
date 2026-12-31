@@ -1,6 +1,6 @@
 pandas
 numpy
-scikit-learn
+scikit-learn==1.10.0   # must match the version model.joblib was trained with
 joblib
 pefile
 watchdog

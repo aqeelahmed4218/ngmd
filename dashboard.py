@@ -13,11 +13,13 @@ Tabs
 Shares events.jsonl, allowlist.json, quarantine/ and model.joblib with scanner.py.
 """
 import hashlib
+import uuid
 import html
 import json
 import os
 import subprocess
 import sys
+import shutil
 import tempfile
 from collections import Counter
 from datetime import datetime
@@ -115,6 +117,17 @@ STATE = {"clean": "allowed", "restored": "allowed",
          "suspicious": "suspicious", "flagged": "blocked", "quarantined": "blocked", "deleted": "blocked"}
 
 
+DEMO = config.DEMO_MODE
+SID = st.session_state.setdefault("sid", uuid.uuid4().hex[:12])
+
+
+def log_event(event):
+    """Log an action. In demo mode, tag it with this visitor's session so others never see it."""
+    if DEMO:
+        event["session"] = SID
+    scanner.log(event)
+
+
 def load_events():
     if not config.LOG.exists():
         return pd.DataFrame(columns=COLS)
@@ -128,6 +141,8 @@ def load_events():
     for c in COLS:
         if c not in df:
             df[c] = None
+    if DEMO and "session" in df:          # public demo: other visitors' scans stay private
+        df = df[df["session"].isna() | (df["session"] == SID)].reset_index(drop=True)
     return df
 
 
@@ -174,7 +189,7 @@ def stop_watcher():
             pass
     if folder:
         behavior.remove_canaries(folder)
-        scanner.log({"action": "watch_stopped", "folder": folder})
+        log_event({"action": "watch_stopped", "folder": folder})
     try:
         behavior.PID_FILE.unlink()
     except OSError:
@@ -218,6 +233,12 @@ by statistics alone. An archive is as bad as its worst file. Your **allowlist** 
 """)
 
 st.title("Next-Gen Malware Detection & Prevention")
+if DEMO:
+    st.info("**Public demo.** Files you upload are analysed and then deleted right away: nothing is kept on "
+            "the server or ever run, and only you see your own scans. Server-wide settings are read-only "
+            f"here, and uploads are limited to {config.DEMO_MAX_UPLOAD_MB} MB. This server runs Linux, so "
+            "Windows can't verify digital signatures here. Source code and results: "
+            "[github.com/aqeelahmed4218/ngmd](https://github.com/aqeelahmed4218/ngmd)", icon="🌐")
 tabs = st.tabs(["📊 Overview", "🔍 Scan files", "🛰️ Live protection", "🔒 Quarantine",
                 "🤝 Allowlist", "🧠 Model lab", "📚 Intel & rules"])
 (tab_over, tab_scan, tab_live, tab_quar, tab_allow, tab_lab, tab_intel) = tabs
@@ -415,6 +436,8 @@ def run_scan(name, data):
                 contrib = explain(b["model"], info["row"], bundle=b)
             except Exception:
                 contrib = None
+        if DEMO:                              # public demo: the upload never stays on the server
+            shutil.rmtree(tmp.parent, ignore_errors=True)
         cache[key] = {"info": info, "contrib": contrib, "tmp": str(tmp), "logged": False, "quarantined": False}
     return key, cache[key]
 
@@ -446,7 +469,7 @@ def detail_view(key, entry, warn, block):
     verdict, reasons, layers = d["verdict"], d["reasons"], d["layers"]
     heur = info["heuristics"]
     if not entry["logged"]:
-        scanner.log({"action": {"allow": "clean", "suspicious": "suspicious", "block": "flagged"}[verdict],
+        log_event({"action": {"allow": "clean", "suspicious": "suspicious", "block": "flagged"}[verdict],
                      "file": info["file"], "reason": "; ".join(reasons), "layers": layers,
                      **scanner.result_fields(info)})
         entry["logged"] = True
@@ -578,21 +601,28 @@ def detail_view(key, entry, warn, block):
     if d["trusted"]:
         if a1.button("Remove from allowlist", key=f"un_{key}"):
             allowlist.remove(info["sha256"])
-            scanner.log({"action": "allowlist_removed", "file": info["file"], "sha256": info["sha256"]})
+            log_event({"action": "allowlist_removed", "file": info["file"], "sha256": info["sha256"]})
             st.rerun()
     elif verdict in ("suspicious", "block"):
         if entry["quarantined"]:
-            a1.success("🔒 Moved to quarantine.")
+            a1.success("🔒 Quarantined." + (" (Demo: the upload was deleted from the server.)" if DEMO else ""))
         else:
             if a1.button("🔒 Quarantine this file", type="primary", key=f"q_{key}"):
-                scanner.quarantine(entry["tmp"], "; ".join(reasons), layers=layers,
-                                   **scanner.result_fields(info))
+                if DEMO:      # the upload was already deleted after analysis; record the action only
+                    log_event({"action": "quarantined", "file": info["file"], "reason": "; ".join(reasons),
+                               "layers": layers, **scanner.result_fields(info)})
+                else:
+                    scanner.quarantine(entry["tmp"], "; ".join(reasons), layers=layers,
+                                       **scanner.result_fields(info))
                 entry["quarantined"] = True
                 st.rerun()
-            if a2.button("✅ This is safe: add to allowlist", key=f"a_{key}",
+            if DEMO:
+                a2.caption("In the full app you could also mark it safe (allowlist) or keep it in the "
+                           "encrypted quarantine vault. In this demo the upload is already deleted.")
+            elif a2.button("✅ This is safe: add to allowlist", key=f"a_{key}",
                          help="Report a false positive. This exact file will always be allowed."):
                 allowlist.add(info["sha256"], info["file"], "marked safe from the dashboard")
-                scanner.log({"action": "allowlisted", "file": info["file"], "sha256": info["sha256"]})
+                log_event({"action": "allowlisted", "file": info["file"], "sha256": info["sha256"]})
                 st.rerun()
 
 
@@ -612,7 +642,13 @@ with tab_scan:
         entries = []
         with st.spinner(f"Scanning {len(ups)} file(s)…"):
             for up in ups:
+                if DEMO and up.size > config.DEMO_MAX_UPLOAD_MB * 1024 * 1024:
+                    st.warning(f"{up.name} is larger than {config.DEMO_MAX_UPLOAD_MB} MB, the demo's limit. "
+                               "Run the project locally to scan bigger files.")
+                    continue
                 entries.append(run_scan(up.name, up.getvalue()))
+        if not entries:
+            st.stop()
         if len(entries) > 1:
             rows = []
             for key, e in entries:
@@ -667,14 +703,19 @@ with tab_live:
     c1, c2 = st.columns([3, 2])
     with c1, st.container(border=True):
         if running:
-            st.markdown(f"### 🟢 Protection is ON\nWatching `{wfolder}` (process {pid})")
+            st.markdown(f"### 🟢 Protection is ON\nWatching `{Path(wfolder).name if DEMO else wfolder}` "
+                        f"(process {pid})")
             if st.button("⏹️ Stop protection"):
                 stop_watcher()
                 st.rerun()
         else:
             st.markdown("### ⚪ Protection is off")
-            folder = st.text_input("Folder to protect", value=str(behavior.DEMO_DIR),
-                                   help="Any folder works. The demo sandbox is a safe place to experiment.")
+            if DEMO:
+                folder = str(behavior.DEMO_DIR)
+                st.caption("In the public demo, protection watches the safe `demo_sandbox` folder.")
+            else:
+                folder = st.text_input("Folder to protect", value=str(behavior.DEMO_DIR),
+                                       help="Any folder works. The demo sandbox is a safe place to experiment.")
             if st.button("▶️ Start protection", type="primary"):
                 if Path(folder).resolve() == behavior.DEMO_DIR.resolve():
                     behavior.prepare_demo()
@@ -737,7 +778,8 @@ def quarantine_tab():
     items = vault.items()
     st.caption("Quarantined files are stored **scrambled** (XOR-encoded) and read-only, so they can't be run by "
                "accident. Restoring verifies the SHA-256 and puts the file back where it came from. "
-               "If a file was blocked by mistake, use **Restore & trust**.")
+               "If a file was blocked by mistake, use **Restore & trust**."
+               + (" In the public demo this list is read-only." if DEMO else ""))
     if not items:
         st.info("Quarantine is empty.")
     for it in items:
@@ -748,9 +790,11 @@ def quarantine_tab():
                         + (" · legacy format" if it.get("legacy") else ""))
             if it.get("reason"):
                 c1.caption(it["reason"])
-            if it.get("original_path"):
+            if it.get("original_path") and not DEMO:
                 c1.caption(f"From: `{it['original_path']}`")
             action = None
+            if DEMO:
+                continue
             if c2.button("Restore", key=f"r_{it['id']}"):
                 action = "restore"
             if c3.button("Restore & trust", key=f"t_{it['id']}",
@@ -762,14 +806,14 @@ def quarantine_tab():
                 digest = vault.sha256_of(it["id"])
                 if action == "delete":
                     vault.delete(it["id"])
-                    scanner.log({"action": "deleted", "file": it["name"], "sha256": digest})
+                    log_event({"action": "deleted", "file": it["name"], "sha256": digest})
                 else:
                     dest = vault.restore(it["id"])
-                    scanner.log({"action": "restored", "file": it["name"], "sha256": digest,
+                    log_event({"action": "restored", "file": it["name"], "sha256": digest,
                                  "restored_to": str(dest)})
                     if action == "trust":
                         allowlist.add(digest, it["name"], "restored from quarantine as a false positive")
-                        scanner.log({"action": "allowlisted", "file": it["name"], "sha256": digest})
+                        log_event({"action": "allowlisted", "file": it["name"], "sha256": digest})
                 st.rerun()
 
 
@@ -784,7 +828,8 @@ def allowlist_tab():
                "Only add files you are sure are safe.")
     entries = allowlist.load()
     if not entries:
-        st.info("Your allowlist is empty. Mark a file as safe from the **Scan files** tab, "
+        st.info("The allowlist is empty." if DEMO else
+                "Your allowlist is empty. Mark a file as safe from the **Scan files** tab, "
                 "or add a SHA-256 hash below.")
     for sha, e in entries.items():
         with st.container(border=True):
@@ -792,17 +837,20 @@ def allowlist_tab():
             c1.markdown(f"**{html.escape(e.get('name') or '(unnamed)')}**  \n`{sha[:20]}…` · added "
                         f"{str(e.get('added', '?')).replace('T', ' ')}"
                         + (f" · {e['note']}" if e.get("note") else ""))
-            if c2.button("Remove", key=f"rm_{sha}"):
+            if not DEMO and c2.button("Remove", key=f"rm_{sha}"):
                 allowlist.remove(sha)
-                scanner.log({"action": "allowlist_removed", "file": e.get("name", ""), "sha256": sha})
+                log_event({"action": "allowlist_removed", "file": e.get("name", ""), "sha256": sha})
                 st.rerun()
+    if DEMO:
+        st.caption("The allowlist is shared by everyone using this server, so it's read-only in the public demo.")
+        return
     with st.expander("➕ Add a file by its SHA-256 hash"):
         h = st.text_input("SHA-256 (64 characters)", key="al_hash")
         n = st.text_input("Name (optional)", key="al_name")
         if st.button("Add to allowlist", key="al_add"):
             try:
                 allowlist.add(h, n, "added manually")
-                scanner.log({"action": "allowlisted", "file": n, "sha256": h.strip().lower()})
+                log_event({"action": "allowlisted", "file": n, "sha256": h.strip().lower()})
                 st.rerun()
             except ValueError as err:
                 st.error(str(err))
@@ -981,25 +1029,28 @@ with tab_intel:
         st.metric("Known-bad hashes", f"{threatintel.count():,}")
         st.caption(f"Last update: {str(meta.get('last_update', 'never')).replace('T', ' ')}"
                    + (f" from {meta['last_source']}" if meta.get("last_source") else ""))
-        if st.button("📥 Update from MalwareBazaar",
+        if DEMO:
+            st.caption("Updating the threat list and adding hashes are disabled in the public demo.")
+        elif st.button("📥 Update from MalwareBazaar",
                      help="Downloads recent malware SHA-256 hashes (not samples) from abuse.ch. Needs a free Auth-Key "
                           "(https://auth.abuse.ch/) in MALWAREBAZAAR_AUTH_KEY or a file named abuse_ch.key."):
             try:
                 with st.spinner("Downloading…"):
                     n = threatintel.update()
-                scanner.log({"action": "intel_updated", "reason": f"{n} new hashes from MalwareBazaar"})
+                log_event({"action": "intel_updated", "reason": f"{n} new hashes from MalwareBazaar"})
                 st.success(f"Added {n:,} new hashes.")
             except Exception as e:
                 st.error(f"Update failed: {e}")
-        with st.form("add_hash"):
-            h = st.text_input("Add a SHA-256 manually")
-            lab = st.text_input("Threat name (optional)")
-            if st.form_submit_button("Add to threat list"):
-                try:
-                    threatintel.add(h, lab or "added manually")
-                    st.success("Added.")
-                except ValueError as e:
-                    st.error(str(e))
+        if not DEMO:
+            with st.form("add_hash"):
+                h = st.text_input("Add a SHA-256 manually")
+                lab = st.text_input("Threat name (optional)")
+                if st.form_submit_button("Add to threat list"):
+                    try:
+                        threatintel.add(h, lab or "added manually")
+                        st.success("Added.")
+                    except ValueError as e:
+                        st.error(str(e))
     with r, st.container(border=True):
         st.markdown("### 🔏 Engine self-protection")
         integ = integrity.verify()
@@ -1011,9 +1062,9 @@ with tab_intel:
         else:
             st.warning("Not sealed yet. Sealing records fingerprints of the scanner's own code, rules and "
                        "model so tampering (e.g. malware disabling a rule) is detected.")
-        if st.button("Seal engine files now"):
+        if not DEMO and st.button("Seal engine files now"):
             integrity.seal()
-            scanner.log({"action": "integrity_sealed"})
+            log_event({"action": "integrity_sealed"})
             st.rerun()
 
     st.markdown(f"### 🔎 YARA rules · {yara_engine.rule_count()} rules · engine: {yara_engine.backend_name()}")

@@ -1,0 +1,6 @@
+[server]
+# the public demo also enforces its own 10 MB limit (config.DEMO_MAX_UPLOAD_MB)
+maxUploadSize = 50
+
+[browser]
+gatherUsageStats = false

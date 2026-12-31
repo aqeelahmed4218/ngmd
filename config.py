@@ -45,6 +45,16 @@ CANARY_PREFIX = "~$ngmd-canary"
 VAULT_KEY = b"NGMD-quarantine-v1"
 
 
+# ---- public demo mode (e.g. the hosted Streamlit Cloud demo)
+# On by default on non-Windows servers, off on a Windows PC; force with NGMD_DEMO=1 / NGMD_DEMO=0.
+# In demo mode every visitor only sees their own scans, uploads are deleted right after analysis
+# (nothing a visitor uploads is ever kept on the server), and server-wide actions are disabled.
+import os as _os
+import sys as _sys
+DEMO_MODE = {"1": True, "0": False}.get(_os.environ.get("NGMD_DEMO", "").strip(), _sys.platform != "win32")
+DEMO_MAX_UPLOAD_MB = 10
+
+
 def ensure_dirs():
     QUARANTINE.mkdir(exist_ok=True)
     REPORTS.mkdir(exist_ok=True)
