@@ -37,6 +37,17 @@ Optional: `.venv\Scripts\python train_model.py --goodware` retrains and compares
 (about 3 minutes). It uses `data/clean_headers.csv` and `data/goodware_features.csv`, both
 included; see *False positives* below.
 
+## Online demo (Streamlit Community Cloud)
+
+To host the public demo: sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub,
+choose **Create app**, and use repository `aqeelahmed4218/ngmd`, branch `main`, main file
+`dashboard.py`, and Python **3.12** under *Advanced settings*.
+
+On a Linux server the dashboard runs in **demo mode** automatically (`NGMD_DEMO=1`/`0` overrides it):
+uploads are deleted right after analysis, each visitor sees only their own scans, uploads are
+limited to 10 MB, and server-wide actions are read-only. Windows signature verification isn't
+available on Linux, so signed files show "signature present" instead of "valid".
+
 ## What's new in v2 (compared with v1)
 
 | Area | v1 | v2 |
