@@ -1,0 +1,17 @@
+pandas
+numpy
+scikit-learn
+joblib
+pefile
+watchdog
+streamlit>=1.37
+plotly
+shap
+cryptography        # reads the signer's name from digital signatures
+psutil              # dashboard: start/stop the real-time watcher
+pytest              # tests/
+# YARA engine: one of these. yara-python has no prebuilt wheel for some new Python
+# versions on Windows; yara-x (VirusTotal's Rust engine) installs everywhere.
+# If neither is installed, a built-in pure-Python matcher is used.
+yara-x
+# yara-python

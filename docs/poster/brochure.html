@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NGMD: tri-fold brochure (A4 landscape, print double-sided, flip on short edge)</title>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  :root { --ink: #161a21; --ink2: #3d4452; --ink3: #6b7383; --line: #dfe3ea; --bg: #f4f6f9; --accent: #1d5fc2; --accent-d: #164a99; --accent-l: #7fb4f0; --accent-soft: #e4eefb; --s1: #257de0; --s2: #f47230; --s3: #00b894; --good: #0a8a1f; --dark: #0f1522; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Segoe UI Variable", Inter, system-ui, sans-serif; color: var(--ink); font-size: 9.4pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 297mm; height: 210mm; display: grid; grid-template-columns: 99mm 99mm 99mm; page-break-after: always; break-after: page; overflow: hidden; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  .panel { padding: 10mm 8.5mm; position: relative; overflow: hidden; }
+  .panel + .panel { border-left: 0.2mm dashed #e3e7ee; }
+  h2 { font-size: 14.5pt; color: var(--accent-d); margin: 0 0 2.5mm; }
+  h3 { font-size: 10.5pt; margin: 3.5mm 0 1.2mm; }
+  p { margin: 0 0 2mm; color: var(--ink2); }
+  ul, ol { margin: 0; padding-left: 4.5mm; color: var(--ink2); }
+  li { margin: .8mm 0; }
+  b { color: var(--ink); }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .86em; background: #eef1f5; padding: 0 1mm; border-radius: 1mm; }
+  .dark { background: var(--dark); color: #dfe3ea; }
+  .dark p, .dark li { color: #c5cbd6; }
+  .dark b { color: #fff; }
+  .dark h2 { color: var(--accent-l); }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2mm; margin: 2.5mm 0; }
+  .kpi { background: var(--bg); border-radius: 2mm; text-align: center; padding: 2.5mm 1mm; }
+  .kpi .v { font-size: 17pt; font-weight: 800; line-height: 1; }
+  .kpi .l { font-size: 7.2pt; color: var(--ink3); margin-top: 1mm; line-height: 1.25; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
+  td, th { padding: 1.1mm 1mm; border-bottom: 0.2mm solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--ink3); font-size: 7.2pt; text-transform: uppercase; }
+  .r { text-align: right; }
+  tr.best td { background: var(--accent-soft); }
+  .step { display: grid; grid-template-columns: 7mm 1fr; gap: 2mm; margin: 2mm 0; }
+  .step .n { width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 9pt; }
+  .shot { width: 100%; border-radius: 1.5mm; border: 0.2mm solid var(--line); display: block; }
+  .cap { font-size: 7.4pt; color: var(--ink3); margin: 1mm 0 2mm; }
+  .box { background: var(--accent-soft); border: 0.25mm dashed #8fb3ea; border-radius: 2mm; padding: 2.5mm 3mm; }
+  .tag { display: inline-block; font-size: 7.2pt; padding: .2mm 1.6mm; border-radius: 5mm; background: var(--accent-soft); color: var(--accent-d); font-weight: 600; white-space: nowrap; }
+  .tag.crit { background: #fdecec; color: #a32526; } .tag.high { background: #fff0e8; color: #a8461a; } .tag.med { background: #fff6dd; color: #7a5300; }
+  .cover { display: flex; flex-direction: column; justify-content: space-between; }
+  .cover h1 { font-size: 29pt; line-height: 1.05; margin: 6mm 0 3mm; color: #fff; }
+  .cover h1 span { color: var(--accent-l); }
+  .cover .tl { font-size: 13pt; color: var(--accent-l); font-weight: 600; }
+  .big { font-size: 10.5pt; color: #e9ebef; }
+  .bar { height: 3.2mm; border-radius: 1mm; margin: .6mm 0; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ================= SHEET 1: OUTSIDE (left: inside flap · middle: back · right: front cover) ================= -->
+<div class="sheet">
+  <div class="panel">
+    <h2>Try it in 5 minutes</h2>
+    <div class="step"><div class="n">1</div><div>Install: <code>python -m venv .venv</code>, then <code>.venv\Scripts\python -m pip install -r requirements.txt</code>.</div></div>
+    <div class="step"><div class="n">2</div><div>Start the dashboard: <code>python -m streamlit run dashboard.py</code>. The trained model is included.</div></div>
+    <div class="step"><div class="n">3</div><div>On <b>Scan files</b>, open <i>Generate safe samples</i>: harmless text files that imitate a ransom note, a download-and-run script and a backup-wiping batch file. Upload them and read the verdict, the five layer cards and the explanation.</div></div>
+    <div class="step"><div class="n">4</div><div>On <b>Live protection</b>, start protection on the sandbox and press <b>Run simulation</b>. Watch the canary, entropy and rename alerts fire and the lockdown start.</div></div>
+    <div class="step"><div class="n">5</div><div>Open <b>Model lab</b> for ROC curves, the threshold trade-off and the tampering experiment.</div></div>
+    <h3>From the command line</h3>
+    <p><code>python scanner.py scan &lt;file|folder&gt; --report out.html</code> scans and writes a shareable report. <code>python -m pytest tests</code> runs the 39 automated tests.</p>
+    <h3>Safe by design</h3>
+    <ul>
+      <li>Files are <b>read, never executed</b>.</li>
+      <li>All test samples are harmless text or copies of legitimate programs; no live malware is used.</li>
+      <li>The ransomware simulation only touches dummy files in its own sandbox folder.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>About the project</h2>
+    <p><b>Computer Security</b>: semester project<br><b>MSIS 2k26 · NUST</b></p>
+    <table>
+      <thead><tr><th>Team member</th><th class="r">Reg. no.</th></tr></thead>
+      <tbody>
+        <tr><td>Aqeel Ahmed</td><td class="r">580898</td></tr>
+        <tr><td>Muhammad Rohan Ahmed</td><td class="r">580633</td></tr>
+        <tr><td>Hanzala Jameel</td><td class="r">581329</td></tr>
+        <tr><td>Muhammad Usman</td><td class="r">583023</td></tr>
+      </tbody>
+    </table>
+    <h3>Built with</h3>
+    <p>Python 3 · scikit-learn · pefile · YARA-X · Windows WinVerifyTrust · cryptography · watchdog · SHAP · Streamlit · Plotly · pytest.</p>
+    <h3>Honest limits</h3>
+    <ul>
+      <li>The AI is trained on one public dataset plus goodware from one PC, so real-world accuracy will be lower than the test numbers.</li>
+      <li>Header features can be forged: an attacker who also rewrites loader fields beats any header-only model.</li>
+      <li>Heuristic weights are hand-picked, not learned.</li>
+      <li>No sandbox or kernel driver: the watcher can't tell which process wrote a file.</li>
+    </ul>
+    <h3>References</h3>
+    <p style="font-size:7.6pt">Anderson &amp; Roth, "EMBER", 2018 · Lundberg &amp; Lee, SHAP, <i>NeurIPS</i> 2017 · Demetrio et al., "Adversarial EXEmples", <i>ACM TOPS</i> 2021 · Continella et al., "ShieldFS", <i>ACSAC</i> 2016 · YARA-X · abuse.ch MalwareBazaar · MITRE ATT&amp;CK T1486, T1490, T1036.</p>
+  </div>
+
+  <div class="panel dark cover">
+    <div>
+      <svg width="24mm" height="24mm" viewBox="0 0 32 32">
+        <path d="M16 2.5 L27.5 6.8 V15.5 C27.5 22.6 22.6 27.6 16 29.8 C9.4 27.6 4.5 22.6 4.5 15.5 V6.8 Z" fill="none" stroke="#e9ebef" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="9" y="10" width="14" height="3" rx="1.5" fill="#e9ebef" opacity=".46"/>
+        <rect x="9" y="15" width="14" height="3" rx="1.5" fill="#e9ebef" opacity=".72"/>
+        <rect x="9" y="20" width="14" height="3" rx="1.5" fill="#e9ebef"/>
+        <circle cx="25.6" cy="25.4" r="3.4" fill="#7fb4f0"/>
+      </svg>
+      <h1><span>NGMD</span><br>Next-Gen Malware Detection &amp; Prevention</h1>
+      <div class="tl">Scan. Explain. Contain.</div>
+      <p class="big" style="margin-top:5mm">Seven layers of defense, from known-bad hashes to an AI ensemble and a ransomware behaviour engine. Every verdict comes with a reason, and every threat goes to an encrypted quarantine vault.</p>
+    </div>
+    <div>
+      <div style="background:#1a2131;border-radius:2.5mm;padding:4mm">
+        <div style="font-size:7.8pt;color:#9aa3b2;text-transform:uppercase;letter-spacing:.3pt">False alarms on software from unseen publishers</div>
+        <div style="display:flex;justify-content:space-between;margin-top:2mm"><span>Dataset only</span><b style="color:#f7a173">17.3%</b></div>
+        <div class="bar" style="width:100%;background:#f47230"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:2mm"><span>+ verified goodware</span><b style="color:#7fb4f0">1.0%</b></div>
+        <div class="bar" style="width:6%;background:#7fb4f0"></div>
+        <div style="margin-top:2.5mm;font-size:8.4pt">Test accuracy: <b>99.05%</b> on 3,256 held-out files</div>
+      </div>
+      <p style="margin-top:5mm;font-size:10pt"><b>MSIS 2k26 · NUST</b><br>Computer Security semester project</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHEET 2: INSIDE (three panels left to right) ================= -->
+<div class="sheet">
+  <div class="panel">
+    <h2>The problem</h2>
+    <ul>
+      <li><b>Signature scanners</b> only catch malware that has been seen before.</li>
+      <li><b>AI scanners</b> report ~99% on test sets, then flag ordinary software in real use, and give a score without a reason.</li>
+      <li>Many file-header fields can be <b>rewritten without changing the program</b>, so a model that relies on them is easy to fool.</li>
+    </ul>
+    <h2 style="margin-top:4mm">Our idea</h2>
+    <p>Layer fast, <b>definitive</b> checks (hashes, YARA) with <b>statistical</b> ones (AI, heuristics) under clear rules, explain every decision, and measure the weaknesses test-set accuracy hides.</p>
+    <div class="box" style="margin-top:2.5mm">
+      <b style="color:#164a99">Every verdict is explained.</b>
+      <p style="margin:1.2mm 0 0">Which layer fired and why, the file's real type, a verified digital signature, plain-English red flags, and which file properties pushed the AI toward "malware" or "safe".</p>
+    </div>
+    <img class="shot" style="margin-top:3mm" src="img/scan_verdict.png" alt="Scan verdict">
+    <div class="cap">An emailed ZIP is blocked because the script inside, <code>invoice.pdf.ps1</code>, downloads and runs code.</div>
+  </div>
+
+  <div class="panel">
+    <h2>How it works</h2>
+    <svg viewBox="0 0 300 236" width="100%">
+      <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4452"/></marker></defs>
+      <g font-size="9.6" text-anchor="middle">
+        <rect x="85" y="1" width="130" height="20" rx="5" fill="#eef1f5" stroke="#c9cfd9"/><text x="150" y="15" font-weight="600">File</text>
+        <line x1="150" y1="21" x2="150" y2="29" stroke="#3d4452" stroke-width="1.3" marker-end="url(#m)"/>
+        <rect x="20" y="30" width="260" height="19" rx="4" fill="#e5f5e8" stroke="#0a8a1f"/><text x="150" y="43"><tspan font-weight="700" fill="#0a6b19">0 Allowlist</tspan><tspan fill="#3d4452" font-size="8.6"> trusted → allow</tspan></text>
+        <rect x="20" y="53" width="260" height="19" rx="4" fill="#fdecec" stroke="#c93334"/><text x="150" y="66"><tspan font-weight="700" fill="#a32526">1 Threat intel</tspan><tspan fill="#3d4452" font-size="8.6"> known-bad hash → block</tspan></text>
+        <rect x="20" y="76" width="260" height="19" rx="4" fill="#fdecec" stroke="#c93334"/><text x="150" y="89"><tspan font-weight="700" fill="#a32526">2 YARA</tspan><tspan fill="#3d4452" font-size="8.6"> 13 rules: block or warn</tspan></text>
+        <rect x="20" y="99" width="260" height="19" rx="4" fill="#e4eefb" stroke="#1d5fc2"/><text x="150" y="112"><tspan font-weight="700" fill="#164a99">3 AI ensemble</tspan><tspan fill="#3d4452" font-size="8.6"> 51 header fields</tspan></text>
+        <rect x="20" y="122" width="260" height="19" rx="4" fill="#fff6dd" stroke="#b77e00"/><text x="150" y="135"><tspan font-weight="700" fill="#7a5300">4 Heuristics</tspan><tspan fill="#3d4452" font-size="8.6"> + verified signature</tspan></text>
+        <rect x="20" y="145" width="260" height="19" rx="4" fill="#eef1f5" stroke="#c9cfd9"/><text x="150" y="158"><tspan font-weight="700">5 Archives</tspan><tspan fill="#3d4452" font-size="8.6"> members re-scanned</tspan></text>
+        <line x1="110" y1="164" x2="60" y2="178" stroke="#3d4452" stroke-width="1.3" marker-end="url(#m)"/><line x1="150" y1="164" x2="150" y2="178" stroke="#3d4452" stroke-width="1.3" marker-end="url(#m)"/><line x1="190" y1="164" x2="240" y2="178" stroke="#c93334" stroke-width="1.3" marker-end="url(#m)"/>
+        <rect x="10" y="180" width="90" height="20" rx="5" fill="#e5f5e8" stroke="#0a8a1f"/><text x="55" y="194" font-weight="700" fill="#0a6b19">✓ Allow</text>
+        <rect x="105" y="180" width="90" height="20" rx="5" fill="#fff6dd" stroke="#b77e00"/><text x="150" y="194" font-weight="700" fill="#7a5300">⚠ Warn</text>
+        <rect x="200" y="180" width="90" height="20" rx="5" fill="#fdecec" stroke="#c93334"/><text x="245" y="194" font-weight="700" fill="#a32526">✕ Block</text>
+        <rect x="10" y="208" width="280" height="24" rx="5" fill="#12161d"/><text x="150" y="223.5" fill="#fff" font-size="8.8">block → encrypted vault · watcher → behaviour engine</text>
+      </g>
+    </svg>
+    <h3>Clear rules</h3>
+    <ul>
+      <li>Risk = AI score, <b>raised</b> (never lowered) by heuristics. Warn at 50%, block at 80%.</li>
+      <li>Heuristics alone can warn but never block. Software <b>signed and verified by Windows</b> isn't auto-quarantined on statistics alone.</li>
+    </ul>
+    <h3>Ransomware behaviour engine</h3>
+    <table>
+      <tbody>
+        <tr><td><span class="tag crit">critical</span></td><td><b>Canary files:</b> hidden decoys nobody should touch.</td></tr>
+        <tr><td><span class="tag high">high</span></td><td><b>Entropy jump:</b> a document suddenly turns random (encrypted).</td></tr>
+        <tr><td><span class="tag high">high</span></td><td><b>Rename burst:</b> 10+ files renamed to <code>.locked</code> in 5 s.</td></tr>
+        <tr><td><span class="tag med">medium</span></td><td><b>Write burst:</b> 30+ changes in 5 s.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:2mm">A serious alert starts a <b>10-minute lockdown</b>: even "suspicious" files are quarantined.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Results</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v" style="color:var(--accent)">99.05%</div><div class="l">test accuracy</div></div>
+      <div class="kpi"><div class="v" style="color:var(--good)">1.0%</div><div class="l">false alarms, unseen publishers</div></div>
+      <div class="kpi"><div class="v" style="color:var(--s3)">92%</div><div class="l">caught after header tampering</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Model (3,256 test files)</th><th class="r">Accuracy</th><th class="r">False alarms</th><th class="r">Missed</th></tr></thead>
+      <tbody>
+        <tr><td>Logistic Regression</td><td class="r">95.61%</td><td class="r">62</td><td class="r">81</td></tr>
+        <tr><td>Random Forest (v1)</td><td class="r">99.02%</td><td class="r">25</td><td class="r">7</td></tr>
+        <tr><td>Gradient Boosting</td><td class="r">99.02%</td><td class="r">26</td><td class="r">6</td></tr>
+        <tr class="best"><td><b>Ensemble + goodware</b></td><td class="r"><b>99.05%</b></td><td class="r"><b>26</b></td><td class="r"><b>5</b></td></tr>
+      </tbody>
+    </table>
+    <h3>Real software, real false alarms</h3>
+    <p>The first model flagged <b>16.5%</b> of signed programs on our PC and quarantined the 7-Zip installer. Adding 3,868 <b>verified-signed</b> programs as training data cut false alarms on unseen publishers from <b>17.3% to 1.0%</b> (98 test programs, so indicative).</p>
+    <h3>Can attackers fake their way past the AI?</h3>
+    <table>
+      <thead><tr><th>Attack</th><th class="r">All fields</th><th class="r">Robust</th><th class="r">Ensemble</th></tr></thead>
+      <tbody>
+        <tr><td>Fake build date</td><td class="r">57%</td><td class="r">100%</td><td class="r"><b>83%</b></td></tr>
+        <tr><td>All cosmetic fields</td><td class="r">38%</td><td class="r">100%</td><td class="r"><b>92%</b></td></tr>
+        <tr><td>Adaptive attacker</td><td class="r">28%</td><td class="r">100%</td><td class="r"><b>76%</b></td></tr>
+        <tr><td>+ loader fields</td><td class="r">0%</td><td class="r">0%</td><td class="r">0%</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:1.5mm;font-size:8.2pt">Share of detected malware still detected after editing header fields that don't change what the program does. The ensemble keeps most of the robust model's resistance without its false alarms. No header-only model survives the last attack, which is why the other layers matter.</p>
+    <h3>Verified by 39 automated tests</h3>
+    <p style="font-size:8.2pt">Including a signed program with <b>one byte changed</b> (caught as "modified after signing"), zip bombs and the ransomware simulation.</p>
+  </div>
+</div>
+</body>
+</html>

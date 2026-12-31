@@ -1,0 +1,162 @@
+{
+  "generated": "2026-12-23T04:05:39",
+  "labels": {
+    "none": "No tampering",
+    "fake_timestamp": "Fake build date",
+    "linker_version": "Copy linker version",
+    "os_image_versions": "Fake OS/image versions",
+    "checksum": "Fake checksum",
+    "dos_header": "Rewrite DOS header",
+    "all_cosmetic": "All cosmetic fields",
+    "adaptive_cosmetic": "Adaptive attacker (greedy)",
+    "mimicry_plus": "Cosmetic + loader fields"
+  },
+  "attacks": {
+    "fake_timestamp": [
+      "TimeDateStamp"
+    ],
+    "linker_version": [
+      "MajorLinkerVersion",
+      "MinorLinkerVersion"
+    ],
+    "os_image_versions": [
+      "MajorOperatingSystemVersion",
+      "MinorOperatingSystemVersion",
+      "MajorImageVersion",
+      "MinorImageVersion"
+    ],
+    "checksum": [
+      "CheckSum"
+    ],
+    "dos_header": [
+      "e_cblp",
+      "e_cp",
+      "e_crlc",
+      "e_cparhdr",
+      "e_minalloc",
+      "e_maxalloc",
+      "e_ss",
+      "e_sp",
+      "e_csum",
+      "e_ip",
+      "e_cs",
+      "e_lfarlc",
+      "e_ovno",
+      "e_oemid",
+      "e_oeminfo"
+    ],
+    "all_cosmetic": [
+      "TimeDateStamp",
+      "MajorLinkerVersion",
+      "MinorLinkerVersion",
+      "MajorImageVersion",
+      "MinorImageVersion",
+      "MajorOperatingSystemVersion",
+      "MinorOperatingSystemVersion",
+      "CheckSum",
+      "PointerToSymbolTable",
+      "NumberOfSymbols",
+      "LoaderFlags",
+      "e_cblp",
+      "e_cp",
+      "e_crlc",
+      "e_cparhdr",
+      "e_minalloc",
+      "e_maxalloc",
+      "e_ss",
+      "e_sp",
+      "e_csum",
+      "e_ip",
+      "e_cs",
+      "e_lfarlc",
+      "e_ovno",
+      "e_oemid",
+      "e_oeminfo"
+    ],
+    "mimicry_plus": [
+      "TimeDateStamp",
+      "MajorLinkerVersion",
+      "MinorLinkerVersion",
+      "MajorImageVersion",
+      "MinorImageVersion",
+      "MajorOperatingSystemVersion",
+      "MinorOperatingSystemVersion",
+      "CheckSum",
+      "PointerToSymbolTable",
+      "NumberOfSymbols",
+      "LoaderFlags",
+      "e_cblp",
+      "e_cp",
+      "e_crlc",
+      "e_cparhdr",
+      "e_minalloc",
+      "e_maxalloc",
+      "e_ss",
+      "e_sp",
+      "e_csum",
+      "e_ip",
+      "e_cs",
+      "e_lfarlc",
+      "e_ovno",
+      "e_oemid",
+      "e_oeminfo",
+      "DllCharacteristics",
+      "SizeOfStackReserve",
+      "SizeOfStackCommit",
+      "SizeOfHeapReserve",
+      "SizeOfHeapCommit",
+      "MajorSubsystemVersion",
+      "MinorSubsystemVersion"
+    ]
+  },
+  "profiles": {
+    "full": {
+      "accuracy": 0.9901719901719902,
+      "n_features": 51,
+      "n_attacked": 2257,
+      "detection_after": {
+        "none": 1.0,
+        "fake_timestamp": 0.5711120957022596,
+        "linker_version": 0.997341603898981,
+        "os_image_versions": 0.9003101462117855,
+        "checksum": 0.9796189632255206,
+        "dos_header": 1.0,
+        "all_cosmetic": 0.38147984049623396,
+        "mimicry_plus": 0.0,
+        "adaptive_cosmetic": 0.27666666666666667
+      }
+    },
+    "robust": {
+      "accuracy": 0.980958230958231,
+      "n_features": 25,
+      "n_attacked": 2237,
+      "detection_after": {
+        "none": 1.0,
+        "fake_timestamp": 1.0,
+        "linker_version": 1.0,
+        "os_image_versions": 1.0,
+        "checksum": 1.0,
+        "dos_header": 1.0,
+        "all_cosmetic": 1.0,
+        "mimicry_plus": 0.0,
+        "adaptive_cosmetic": 1.0
+      }
+    },
+    "ensemble": {
+      "accuracy": 0.9898648648648649,
+      "n_features": 51,
+      "n_attacked": 2256,
+      "detection_after": {
+        "none": 1.0,
+        "fake_timestamp": 0.8249113475177305,
+        "linker_version": 0.9942375886524822,
+        "os_image_versions": 0.9973404255319149,
+        "checksum": 0.999113475177305,
+        "dos_header": 1.0,
+        "all_cosmetic": 0.9215425531914894,
+        "mimicry_plus": 0.0,
+        "adaptive_cosmetic": 0.7566666666666667
+      }
+    }
+  }
+}
